@@ -11,7 +11,14 @@ spring:
     url: jdbc:mysql://localhost:3306/yu_picture
     password: 010863
     username: root
-    #允许 >1MB <10MB 的文件上传
+  # redis 配置
+  redis:
+    database: 0
+    host: 127.0.0.1
+    port: 6379
+    timeout: 5000
+    password: 123456
+  #允许 >1MB <10MB 的文件上传
   servlet:
     multipart:
       max-file-size: 10MB
