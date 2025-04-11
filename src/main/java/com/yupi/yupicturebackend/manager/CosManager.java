@@ -65,6 +65,7 @@ public class CosManager {
         String webpKey = FileUtil.mainName(key) + ".webp";
         PicOperations.Rule compressRule = new PicOperations.Rule();
         compressRule.setFileId(webpKey);
+        // todo 指定桶？不是，这不是上传文件时压缩吗，为什么要指定桶？
         compressRule.setBucket(cosClientConfig.getBucket());
         compressRule.setRule("imageMogr2/format/webp");
         rules.add(compressRule);

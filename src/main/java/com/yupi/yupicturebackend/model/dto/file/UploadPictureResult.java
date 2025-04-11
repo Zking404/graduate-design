@@ -17,6 +17,7 @@ public class UploadPictureResult {
     /**
      * 缩略图 url
      */
+    // todo 也不是很理解这里为什么要加这个
     private String thumbnailUrl;
 
     /**

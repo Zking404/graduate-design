@@ -122,6 +122,8 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         // 封装要入库的图片信息到 picture 中
         Picture picture = new Picture();
         picture.setUrl(uploadPictureResult.getUrl());
+        // todo 这儿，用到了 uploadPictureResult 中的 ThumbnailUrl
+        picture.setThumbnailUrl(uploadPictureResult.getThumbnailUrl());
 
         // 当外层传递的参数已经有图片名称时，就使用已有的名称（抓取来的图片
         String picName = uploadPictureResult.getPicName();

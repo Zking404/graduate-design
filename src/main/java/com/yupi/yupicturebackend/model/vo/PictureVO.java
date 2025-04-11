@@ -26,6 +26,7 @@ public class PictureVO implements Serializable {
     /**
      * 缩略图 url
      */
+    // todo 不是很理解这里为什么要加这个
     private String thumbnailUrl;
 
     /**
