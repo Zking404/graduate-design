@@ -86,6 +86,7 @@ public interface PictureService extends IService<Picture> {
 
     /**
      * 批量抓取和创建图片
+     *
      * @param pictureUploadByBatchRequest
      * @param loginUser
      * @return
@@ -94,4 +95,11 @@ public interface PictureService extends IService<Picture> {
             PictureUploadByBatchRequest pictureUploadByBatchRequest,
             User loginUser
     );
+
+    /**
+     * 清理图片文件
+     *
+     * @param oldPicture
+     */
+    void clearPictureFile(Picture oldPicture);
 }

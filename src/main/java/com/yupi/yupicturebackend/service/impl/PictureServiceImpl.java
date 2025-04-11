@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.yupicturebackend.common.ErrorCode;
 import com.yupi.yupicturebackend.exception.BusinessException;
 import com.yupi.yupicturebackend.exception.ThrowUtils;
+import com.yupi.yupicturebackend.manager.CosManager;
 import com.yupi.yupicturebackend.manager.FileManager;
 import com.yupi.yupicturebackend.manager.upload.FilePictureUpload;
 import com.yupi.yupicturebackend.manager.upload.PictureUploadTemplate;
@@ -32,6 +33,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -64,6 +67,9 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
 
     @Resource
     private UrlPictureUpload urlPictureUpload;
+
+    @Resource
+    private CosManager cosManager;
 
     /**
      * 校验图片
@@ -151,6 +157,9 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
 
         // saveOrUpdate 可以自动判断是更新还是新增来进行插入数据
         boolean result = this.saveOrUpdate(picture);
+
+        // 可自行实现：如果是更新可清理图片（也不可以不清理
+        // this.cleanPictureFile(oldPicture);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR, "图片上传失败，数据库操作失败");
 
         return PictureVO.objToVo(picture);
@@ -405,6 +414,31 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
             }
         } // for
         return uploadCount;
+    }
+
+    /**
+     * 清理图片文件
+     * @param oldPicture
+     */
+    @Async // 异步执行，新开一个线程
+    @Override
+    public void clearPictureFile(Picture oldPicture) {
+        // 判断文件是否被多条记录使用
+        String pictureUrl = oldPicture.getUrl();
+        Long count = this.lambdaQuery()
+                .eq(Picture::getUrl, pictureUrl)
+                .count();
+        // 有多条记录用到该图 不删除
+        if (count>1){
+            return;
+        }
+        // 删除图片
+        cosManager.deleteObject(pictureUrl);
+        // 删除缩略图
+        String thumbnailUrl = oldPicture.getThumbnailUrl();
+        if (StrUtil.isNotBlank(thumbnailUrl)){
+            cosManager.deleteObject(thumbnailUrl);
+        }
     }
 
 }
