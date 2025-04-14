@@ -6,6 +6,12 @@ server:
     session:
       cookie:
         max-age: 2592000
+## SQL 日志输出
+#logging:
+#  level:
+#    com.baomidou.mybatisplus.core: DEBUG
+#    org.mybatis: DEBUG
+
 spring:
   application:
     name: yu-picture-backend
