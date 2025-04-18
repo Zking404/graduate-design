@@ -112,6 +112,7 @@ public class PictureVO implements Serializable {
     /**
      * 权限列表
      */
+    // 返回给前端，进行按钮是否显示的判断
     private List<String> permissionList = new ArrayList<>();
 
     private static final long serialVersionUID = 1L;

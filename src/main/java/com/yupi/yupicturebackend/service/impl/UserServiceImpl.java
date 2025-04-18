@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.yupicturebackend.common.ErrorCode;
 import com.yupi.yupicturebackend.constant.UserConstant;
 import com.yupi.yupicturebackend.exception.BusinessException;
+import com.yupi.yupicturebackend.manager.auth.StpKit;
 import com.yupi.yupicturebackend.model.dto.user.UserQueryRequest;
 import com.yupi.yupicturebackend.model.entity.User;
 import com.yupi.yupicturebackend.model.enums.UserRoleEnum;
@@ -105,6 +106,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         }
         // 4. 保存用户的登录态
         request.getSession().setAttribute(UserConstant.USER_LOGIN_STATE, user);
+        // 记录用户登录态到 Sa-token，便于空间鉴权使用，注意保证该用户信息于 SpringSession 中的信息过期时间一致
+        StpKit.SPACE.login(user.getId());
+        StpKit.SPACE.getSession().set(UserConstant.USER_LOGIN_STATE, user);
         return this.getLoginUserVO(user);
     }
 
@@ -124,6 +128,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     /**
      * 系统内部使用（不用脱敏
      * 返回登录用户的信息
+     *
      * @param request
      * @return
      */
@@ -133,13 +138,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         Object userObj = request.getSession().getAttribute(UserConstant.USER_LOGIN_STATE);
         User currentUser = (User) userObj;
         // 未登陆
-        if (currentUser == null || currentUser.getId()==null){
+        if (currentUser == null || currentUser.getId() == null) {
             throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR);
         }
         // 用户可能修改了自己的数据 建议重新查询数据库
         Long userId = currentUser.getId();
         currentUser = this.getById(userId);
-        if (currentUser==null){
+        if (currentUser == null) {
             // 用户可能被删除（干了不好的事被管理员干了）
             // 但是不让用户知道自己被删了 哈哈哈
             throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR);
@@ -155,17 +160,17 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
      */
     @Override
     public LoginUserVO getLoginUserVO(User user) {
-        if (user == null){
+        if (user == null) {
             return null;
         }
         LoginUserVO loginUserVO = new LoginUserVO();
-        BeanUtils.copyProperties(user,loginUserVO);
+        BeanUtils.copyProperties(user, loginUserVO);
         return loginUserVO;
     }
 
     @Override
     public UserVO getUserVO(User user) {
-        if (user == null){
+        if (user == null) {
             return null;
         }
         UserVO userVO = new UserVO();
@@ -175,12 +180,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
 
     /**
      * 获取脱敏后的用户列表
+     *
      * @param userList
      * @return
      */
     @Override
     public List<UserVO> getUserVOList(List<User> userList) {
-        if (userList.isEmpty()){
+        if (userList.isEmpty()) {
             return new ArrayList<>();
         }
         return userList.stream()
@@ -196,8 +202,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         // 判断用户是否登录
         Object userObj = request.getSession().getAttribute(UserConstant.USER_LOGIN_STATE);
         // 未登陆
-        if (userObj == null){
-            throw new BusinessException(ErrorCode.OPERATION_ERROR,"未登录");
+        if (userObj == null) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "未登录");
         }
         // 移除登录态
         request.getSession().removeAttribute(UserConstant.USER_LOGIN_STATE);
@@ -206,13 +212,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
 
     /**
      * 获取查询条件
+     *
      * @param userQueryRequest
      * @return
      */
     @Override
     public QueryWrapper<User> getQueryWrapper(UserQueryRequest userQueryRequest) {
-        if (userQueryRequest==null){
-            throw new BusinessException(ErrorCode.PARAMS_ERROR,"请求参数为空");
+        if (userQueryRequest == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请求参数为空");
         }
         Long id = userQueryRequest.getId();
         String userName = userQueryRequest.getUserName();
@@ -224,12 +231,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
 
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
 
-        queryWrapper.eq(ObjUtil.isNotEmpty(id),"id",id);
-        queryWrapper.eq(StrUtil.isNotBlank(userRole),"userRole",userRole);
-        queryWrapper.like(StrUtil.isNotBlank(userAccount),"userAccount",userAccount);
-        queryWrapper.like(StrUtil.isNotBlank(userProfile),"userProfile",userProfile);
-        queryWrapper.like(StrUtil.isNotBlank(userName),"userName",userName);
-        queryWrapper.orderBy(StrUtil.isNotEmpty(sortField),sortOrder.equals("ascend"),sortField);
+        queryWrapper.eq(ObjUtil.isNotEmpty(id), "id", id);
+        queryWrapper.eq(StrUtil.isNotBlank(userRole), "userRole", userRole);
+        queryWrapper.like(StrUtil.isNotBlank(userAccount), "userAccount", userAccount);
+        queryWrapper.like(StrUtil.isNotBlank(userProfile), "userProfile", userProfile);
+        queryWrapper.like(StrUtil.isNotBlank(userName), "userName", userName);
+        queryWrapper.orderBy(StrUtil.isNotEmpty(sortField), sortOrder.equals("ascend"), sortField);
 
         return null;
     }
@@ -239,7 +246,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
      */
     @Override
     public boolean isAdmin(User user) {
-        return user!=null&&user.getUserRole().equals(UserRoleEnum.ADMIN.getValue());
+        return user != null && user.getUserRole().equals(UserRoleEnum.ADMIN.getValue());
     }
 }
 

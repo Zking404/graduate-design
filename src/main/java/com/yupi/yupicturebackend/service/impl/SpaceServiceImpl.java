@@ -13,16 +13,16 @@ import com.yupi.yupicturebackend.exception.ThrowUtils;
 import com.yupi.yupicturebackend.model.dto.space.SpaceAddRequest;
 import com.yupi.yupicturebackend.model.dto.space.SpaceQueryRequest;
 import com.yupi.yupicturebackend.model.entity.Space;
-//import com.yupi.yupicturebackend.model.entity.SpaceUser;
+import com.yupi.yupicturebackend.model.entity.SpaceUser;
 import com.yupi.yupicturebackend.model.entity.User;
 import com.yupi.yupicturebackend.model.enums.SpaceLevelEnum;
-//import com.yupi.yupicturebackend.model.enums.SpaceRoleEnum;
-//import com.yupi.yupicturebackend.model.enums.SpaceTypeEnum;
+import com.yupi.yupicturebackend.model.enums.SpaceRoleEnum;
+import com.yupi.yupicturebackend.model.enums.SpaceTypeEnum;
 import com.yupi.yupicturebackend.model.vo.SpaceVO;
 import com.yupi.yupicturebackend.model.vo.UserVO;
 import com.yupi.yupicturebackend.service.SpaceService;
 import com.yupi.yupicturebackend.mapper.SpaceMapper;
-//import com.yupi.yupicturebackend.service.SpaceUserService;
+import com.yupi.yupicturebackend.service.SpaceUserService;
 import com.yupi.yupicturebackend.service.UserService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.annotation.Lazy;
@@ -47,9 +47,9 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
     private UserService userService;
 
 
-//    @Resource
-//    private SpaceUserService spaceUserService;
-//
+    @Resource
+    private SpaceUserService spaceUserService;
+
     @Resource
     private TransactionTemplate transactionTemplate;
 
@@ -77,9 +77,10 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
         if (space.getSpaceLevel() == null) {
             space.setSpaceLevel(SpaceLevelEnum.COMMON.getValue());
         }
-        /*if (space.getSpaceType() == null) {
+        // 默认是 私有空间
+        if (space.getSpaceType() == null) {
             space.setSpaceType(SpaceTypeEnum.PRIVATE.getValue());
-        }*/
+        }
         // 填充容量和大小
         this.fillSpaceBySpaceLevel(space);
         // 2. 校验参数 创建时-true
@@ -96,24 +97,24 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
             Long newSpaceId = transactionTemplate.execute(status -> { // status是事务的提交状态
                 // todo 这几行代码找 g哥讲
                 // 判断是否已有空间
-              /*  boolean exists = this.lambdaQuery()
+                boolean exists = this.lambdaQuery()
                         .eq(Space::getUserId, userId)
                         .eq(Space::getSpaceType, space.getSpaceType())
-                        .exists();*/
+                        .exists();
                 // 如果已有空间，就不能再创建
-//                ThrowUtils.throwIf(exists, ErrorCode.OPERATION_ERROR, "每个用户每类空间只能创建一个");
+                ThrowUtils.throwIf(exists, ErrorCode.OPERATION_ERROR, "每个用户每类空间只能创建一个");
                 // 创建
                 boolean result = this.save(space);
                 ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR, "保存空间到数据库失败");
                 // 创建成功后，如果是团队空间，关联新增团队成员记录
-               /* if (SpaceTypeEnum.TEAM.getValue() == space.getSpaceType()) {
+                if (SpaceTypeEnum.TEAM.getValue() == space.getSpaceType()) {
                     SpaceUser spaceUser = new SpaceUser();
                     spaceUser.setSpaceId(space.getId());
                     spaceUser.setUserId(userId);
                     spaceUser.setSpaceRole(SpaceRoleEnum.ADMIN.getValue());
                     result = spaceUserService.save(spaceUser);
                     ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR, "创建团队成员记录失败");
-                }*/
+                }
 //                // 创建分表（仅对团队空间生效）为方便部署，暂时不使用
 //                dynamicShardingManager.createSpacePictureTable(space);
                 // 返回新写入的数据 id
@@ -130,8 +131,8 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
         String spaceName = space.getSpaceName();
         Integer spaceLevel = space.getSpaceLevel();
         SpaceLevelEnum spaceLevelEnum = SpaceLevelEnum.getEnumByValue(spaceLevel);
-//        Integer spaceType = space.getSpaceType();
-//        SpaceTypeEnum spaceTypeEnum = SpaceTypeEnum.getEnumByValue(spaceType);
+        Integer spaceType = space.getSpaceType();
+        SpaceTypeEnum spaceTypeEnum = SpaceTypeEnum.getEnumByValue(spaceType);
         // 创建时校验
         if (add) {
             if (StrUtil.isBlank(spaceName)) {
@@ -140,9 +141,6 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
             if (spaceLevel == null) {
                 throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间级别不能为空");
             }
-            /*if (spaceType == null) {
-                throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间类别不能为空");
-            }*/
         }
         // 修改数据时，空间名称进行校验
         if (StrUtil.isNotBlank(spaceName) && spaceName.length() > 30) {
@@ -153,9 +151,9 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间级别不存在");
         }
         // 修改数据时，空间类别进行校验
-       /* if (spaceType != null && spaceTypeEnum == null) {
+        if (spaceType != null && spaceTypeEnum == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间类别不存在");
-        }*/
+        }
     }
 
     @Override

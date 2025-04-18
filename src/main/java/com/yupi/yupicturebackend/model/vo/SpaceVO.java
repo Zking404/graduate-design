@@ -34,7 +34,7 @@ public class SpaceVO implements Serializable {
     /**
      * 空间类型：0-私有 1-团队
      */
-//    private Integer spaceType;
+    private Integer spaceType;
 
     /**
      * 空间图片的最大总大小
@@ -84,6 +84,7 @@ public class SpaceVO implements Serializable {
     /**
      * 权限列表
      */
+    // 返回给前端，进行按钮是否显示的判断
     private List<String> permissionList = new ArrayList<>();
 
     private static final long serialVersionUID = 1L;
