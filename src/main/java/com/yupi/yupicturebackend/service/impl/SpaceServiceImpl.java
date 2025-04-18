@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.yupicturebackend.common.ErrorCode;
 import com.yupi.yupicturebackend.exception.BusinessException;
 import com.yupi.yupicturebackend.exception.ThrowUtils;
-//import com.yupi.yupicturebackend.manager.sharding.DynamicShardingManager;
+import com.yupi.yupicturebackend.manager.sharding.DynamicShardingManager;
 import com.yupi.yupicturebackend.model.dto.space.SpaceAddRequest;
 import com.yupi.yupicturebackend.model.dto.space.SpaceQueryRequest;
 import com.yupi.yupicturebackend.model.entity.Space;
@@ -55,7 +55,7 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
 
     // 为了方便部署，注释掉分表
 //    @Resource
-//    @Lazy
+//    @Lazy //用到这个bean的时候才加载
 //    private DynamicShardingManager dynamicShardingManager;
 
     /**
@@ -115,7 +115,7 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
                     result = spaceUserService.save(spaceUser);
                     ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR, "创建团队成员记录失败");
                 }
-//                // 创建分表（仅对团队空间生效）为方便部署，暂时不使用
+                // 创建分表（仅对团队空间生效）为方便部署，暂时不使用
 //                dynamicShardingManager.createSpacePictureTable(space);
                 // 返回新写入的数据 id
                 return space.getId();
