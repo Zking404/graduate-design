@@ -12,7 +12,7 @@ import java.io.IOException;
 /**
  * 请求包装过滤器
  *
- * @author pine
+ * @author zing
  */
 // todo 这个类没太懂，问 g哥
 @Order(1)
