@@ -1,7 +1,7 @@
 package com.zing.designbackend.controller;
 
 import com.zing.designbackend.common.BaseResponse;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.common.ResultUtils;
 import com.zing.designbackend.exception.ThrowUtils;
 import com.zing.designbackend.model.dto.space.analyze.*;
@@ -41,8 +41,7 @@ public class SpaceAnalyzeController {
     @PostMapping("/usage")
     public BaseResponse<SpaceUsageAnalyzeResponse> getSpaceUsageAnalyze(
             @RequestBody SpaceUsageAnalyzeRequest spaceUsageAnalyzeRequest,
-            HttpServletRequest request
-    ) {
+            HttpServletRequest request) {
         ThrowUtils.throwIf(spaceUsageAnalyzeRequest == null, ErrorCode.PARAMS_ERROR);
         User loginUser = userService.getLoginUser(request);
         SpaceUsageAnalyzeResponse spaceUsageAnalyze = spaceAnalyzeService.getSpaceUsageAnalyze(spaceUsageAnalyzeRequest, loginUser);
@@ -57,10 +56,9 @@ public class SpaceAnalyzeController {
      * @return
      */
     @PostMapping("/category")
-    public BaseResponse<List<SpaceCategoryAnalyzeResponse>> getSpaceCategory(
+    public BaseResponse<List<SpaceCategoryAnalyzeResponse>> getSpaceCategoryAnalyze(
             @RequestBody SpaceCategoryAnalyzeRequest spaceCategoryAnalyzeRequest,
-            HttpServletRequest request
-    ) {
+            HttpServletRequest request) {
         ThrowUtils.throwIf(spaceCategoryAnalyzeRequest == null, ErrorCode.PARAMS_ERROR);
         User loginUser = userService.getLoginUser(request);
         List<SpaceCategoryAnalyzeResponse> spaceCategoryAnalyze = spaceAnalyzeService.getSpaceCategoryAnalyze(spaceCategoryAnalyzeRequest, loginUser);
@@ -77,8 +75,7 @@ public class SpaceAnalyzeController {
     @PostMapping("/tag")
     public BaseResponse<List<SpaceTagAnalyzeResponse>> getSpaceTagAnalyze(
             @RequestBody SpaceTagAnalyzeRequest spaceTagAnalyzeRequest,
-            HttpServletRequest request
-    ) {
+            HttpServletRequest request) {
         ThrowUtils.throwIf(spaceTagAnalyzeRequest == null, ErrorCode.PARAMS_ERROR);
         User loginUser = userService.getLoginUser(request);
         List<SpaceTagAnalyzeResponse> spaceTagAnalyze = spaceAnalyzeService.getSpaceTagAnalyze(spaceTagAnalyzeRequest, loginUser);
@@ -132,5 +129,4 @@ public class SpaceAnalyzeController {
         List<Space> resultList = spaceAnalyzeService.getSpaceRankAnalyze(spaceRankAnalyzeRequest, loginUser);
         return ResultUtils.success(resultList);
     }
-
 }

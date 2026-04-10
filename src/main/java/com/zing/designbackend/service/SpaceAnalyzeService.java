@@ -16,7 +16,7 @@ import java.util.List;
 public interface SpaceAnalyzeService extends IService<Space> {
 
     /**
-     * 获取空间使用情况
+     * 获取空间使用情况分析
      *
      * @param spaceUsageAnalyzeRequest
      * @param loginUser

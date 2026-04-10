@@ -10,15 +10,14 @@ import lombok.Getter;
 public enum UserRoleEnum {
 
     // 枚举类的实例
-    USER("用户","user"),
-    ADMIN("管理员","admin");
+    USER("用户", "user"),
+    VIP("会员", "vip"),
+    ADMIN("管理员", "admin");
 
-    // 成员变量
     private final String text;
 
     private final String value;
 
-    // 构造方法
     UserRoleEnum(String text, String value) {
         this.text = text;
         this.value = value;
@@ -29,12 +28,12 @@ public enum UserRoleEnum {
      * @param value 枚举值的 value
      * @return 枚举值
      */
-    public static UserRoleEnum getEnumByValue(String value){
-        if (ObjUtil.isEmpty(value)){
+    public static UserRoleEnum getEnumByValue(String value) {
+        if (ObjUtil.isEmpty(value)) {
             return null;
         }
-        for (UserRoleEnum userRoleEnum:UserRoleEnum.values()){
-            if (userRoleEnum.value.equals(value)){
+        for (UserRoleEnum userRoleEnum : UserRoleEnum.values()) {
+            if (userRoleEnum.value.equals(value)) {
                 return userRoleEnum;
             }
         }

@@ -5,7 +5,7 @@ import com.qcloud.cos.model.COSObjectInputStream;
 import com.qcloud.cos.utils.IOUtils;
 import com.zing.designbackend.annotation.AuthCheck;
 import com.zing.designbackend.common.BaseResponse;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.common.ResultUtils;
 import com.zing.designbackend.constant.UserConstant;
 import com.zing.designbackend.exception.BusinessException;

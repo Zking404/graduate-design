@@ -10,7 +10,7 @@ import cn.hutool.extra.servlet.ServletUtil;
 import cn.hutool.http.ContentType;
 import cn.hutool.http.Header;
 import cn.hutool.json.JSONUtil;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import com.zing.designbackend.manager.auth.model.SpaceUserPermissionConstant;
 import com.zing.designbackend.model.entity.Picture;

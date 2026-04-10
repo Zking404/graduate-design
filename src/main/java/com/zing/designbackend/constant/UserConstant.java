@@ -6,7 +6,7 @@ package com.zing.designbackend.constant;
 public interface UserConstant {
 
     /**
-     * 用户登陆状态
+     * 用户登录状态
      */
     String USER_LOGIN_STATE = "user_login";
 
@@ -15,7 +15,12 @@ public interface UserConstant {
     /**
      * 默认角色
      */
-    String DEFAULT_ROLE = "USER";
+    String DEFAULT_ROLE = "user";
+
+    /**
+     * 管理员角色
+     */
+    String VIP_ROLE = "vip";
 
     /**
      * 管理员角色

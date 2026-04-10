@@ -1,9 +1,12 @@
 package com.zing.designbackend.common;
 
+import com.zing.designbackend.exception.ErrorCode;
 import java.io.Serializable;
+
 import lombok.Data;
 
 /**
+ * 全局响应封装类
  * 通用返回类
  *
  * @param <T>

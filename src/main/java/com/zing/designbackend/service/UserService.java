@@ -16,13 +16,14 @@ import java.util.List;
  * @createDate 2025-04-03 11:30:21
  */
 public interface UserService extends IService<User> {
+
     /**
      * 用户注册
      *
      * @param userAccount   用户账户
      * @param userPassword  用户密码
-     * @param checkPassword
-     * @return
+     * @param checkPassword 校验密码
+     * @return 新用户 id
      */
     long userRegister(String userAccount, String userPassword, String checkPassword);
 
@@ -77,7 +78,7 @@ public interface UserService extends IService<User> {
     List<UserVO> getUserVOList(List<User> userList);
 
     /**
-     * 用户登出
+     * 用户注销
      *
      * @param request
      * @return

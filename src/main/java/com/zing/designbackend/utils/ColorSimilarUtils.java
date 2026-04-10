@@ -1,4 +1,4 @@
-package com.zing.designbackend.utils;
+package com.yupi.yupicturebackend.utils;
 
 import java.awt.*;
 
@@ -30,7 +30,7 @@ public class ColorSimilarUtils {
         // 计算欧氏距离
         double distance = Math.sqrt(Math.pow(r1 - r2, 2) + Math.pow(g1 - g2, 2) + Math.pow(b1 - b2, 2));
 
-        // 返回相似度
+        // 计算相似度
         return 1 - distance / Math.sqrt(3 * Math.pow(255, 2));
     }
 

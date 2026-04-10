@@ -13,8 +13,6 @@ import lombok.Data;
 @TableName(value ="picture")
 @Data
 public class Picture implements Serializable {
-    @TableField(exist = false)
-    private static final long serialVersionUID = 1L;
     /**
      * id
      */
@@ -47,7 +45,7 @@ public class Picture implements Serializable {
     private String category;
 
     /**
-     * 标签（JSON数组）
+     * 标签（JSON 数组）
      */
     private String tags;
 
@@ -82,7 +80,7 @@ public class Picture implements Serializable {
     private String picColor;
 
     /**
-     * 创建用户id
+     * 创建用户 id
      */
     private Long userId;
 
@@ -90,6 +88,26 @@ public class Picture implements Serializable {
      * 空间 id
      */
     private Long spaceId;
+
+    /**
+     * 审核状态：0-待审核; 1-通过; 2-拒绝
+     */
+    private Integer reviewStatus;
+
+    /**
+     * 审核信息
+     */
+    private String reviewMessage;
+
+    /**
+     * 审核人 ID
+     */
+    private Long reviewerId;
+
+    /**
+     * 审核时间
+     */
+    private Date reviewTime;
 
     /**
      * 创建时间
@@ -112,23 +130,6 @@ public class Picture implements Serializable {
     @TableLogic
     private Integer isDelete;
 
-    /**
-     * 审核状态：0-待审核; 1-通过; 2-拒绝
-     */
-    private Integer reviewStatus;
-
-    /**
-     * 审核信息
-     */
-    private String reviewMessage;
-
-    /**
-     * 审核人 ID
-     */
-    private Long reviewerId;
-
-    /**
-     * 审核时间
-     */
-    private Date reviewTime;
+    @TableField(exist = false)
+    private static final long serialVersionUID = 1L;
 }

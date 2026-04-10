@@ -1,6 +1,7 @@
 package com.zing.designbackend.controller;
 
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -13,7 +14,7 @@ import com.zing.designbackend.api.imagesearch.ImageSearchApiFacade;
 import com.zing.designbackend.api.imagesearch.model.ImageSearchResult;
 import com.zing.designbackend.common.BaseResponse;
 import com.zing.designbackend.common.DeleteRequest;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.common.ResultUtils;
 import com.zing.designbackend.constant.UserConstant;
 import com.zing.designbackend.exception.BusinessException;
@@ -34,7 +35,6 @@ import com.zing.designbackend.service.SpaceService;
 import com.zing.designbackend.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.util.DigestUtils;
@@ -65,24 +65,46 @@ public class PictureController {
     private SpaceUserAuthManager spaceUserAuthManager;
 
     /**
-     * 使用本地缓存
+     * @author Zing 学习 鱼皮项目
      */
-    private final Cache<String, String> LOCAL_CACHE = Caffeine.newBuilder()
-            .initialCapacity(1024)
-            .maximumSize(10_000) // 最大10000条
-            // 缓存 5min 后移除
-            .expireAfterWrite(Duration.ofMinutes(5))
-            .build();
-    @Autowired
-    private AliYunAiApi aliYunAiApi;
+    @Slf4j
+    @RestController
+    @RequestMapping("/picture")
+    public class PictureController {
 
+        @Resource
+        private UserService userService;
 
-    /**
-     * 上传图片
-     * 可重新上传
-     */
-    @PostMapping("/upload")
-    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_UPLOAD)
+        @Resource
+        private PictureService pictureService;
+
+        @Resource
+        private SpaceService spaceService;
+
+        @Resource
+        private StringRedisTemplate stringRedisTemplate;
+
+        @Resource
+        private AliYunAiApi aliYunAiApi;
+
+        @Resource
+        private SpaceUserAuthManager spaceUserAuthManager;
+
+        /**
+         * 本地缓存
+         */
+        private final Cache<String, String> LOCAL_CACHE = Caffeine.newBuilder()
+                .initialCapacity(1024)
+                .maximumSize(10_000L) // 最大 10000 条
+                // 缓存 5 分钟后移除
+                .expireAfterWrite(Duration.ofMinutes(5))
+                .build();
+
+        /**
+         * 上传图片（可重新上传）
+         */
+        @PostMapping("/upload")
+        @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_UPLOAD)
 //    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<PictureVO> uploadPicture(
             @RequestPart("file") MultipartFile multipartFile,
@@ -95,20 +117,19 @@ public class PictureController {
         return ResultUtils.success(pictureVO);
     }
 
-    /**
-     * 通过 URL 上传图片
-     * 可重新上传
-     */
-    @PostMapping("/upload/url")
-    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_UPLOAD)
-    public BaseResponse<PictureVO> uploadPictureByUrl(
-            @RequestBody PictureUploadRequest pictureUploadRequest,
-            HttpServletRequest request) {
-        User loginUser = userService.getLoginUser(request);
-        String fileUrl = pictureUploadRequest.getFileUrl();
-        PictureVO pictureVO = pictureService.uploadPicture(fileUrl, pictureUploadRequest, loginUser);
-        return ResultUtils.success(pictureVO);
-    }
+        /**
+         * 通过 URL 上传图片（可重新上传）
+         */
+        @PostMapping("/upload/url")
+        @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_UPLOAD)
+        public BaseResponse<PictureVO> uploadPictureByUrl(
+                @RequestBody PictureUploadRequest pictureUploadRequest,
+                HttpServletRequest request) {
+            User loginUser = userService.getLoginUser(request);
+            String fileUrl = pictureUploadRequest.getFileUrl();
+            PictureVO pictureVO = pictureService.uploadPicture(fileUrl, pictureUploadRequest, loginUser);
+            return ResultUtils.success(pictureVO);
+        }
 
     /**
      * 删除图片
@@ -163,63 +184,63 @@ public class PictureController {
         return ResultUtils.success(true);
     }
 
-    /**
-     * 根据 id 获取图片（仅管理员可用）
-     */
-    @GetMapping("/get")
-    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Picture> getPictureById(long id, HttpServletRequest request) {
-        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
-        // 查询数据库
-        Picture picture = pictureService.getById(id);
-        ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR);
-        // 获取封装类
-        return ResultUtils.success(picture);
-    }
-
-    /**
-     * 根据 id 获取图片（封装类）
-     */
-    @GetMapping("/get/vo")
-    public BaseResponse<PictureVO> getPictureVOById(long id, HttpServletRequest request) {
-        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
-        // 查询数据库
-        Picture picture = pictureService.getById(id);
-        ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR);
-        // 空间权限校验
-        Long spaceId = picture.getSpaceId();
-        Space space = null;
-        if (spaceId != null) {
-            boolean hasPermission = StpKit.SPACE.hasPermission(SpaceUserPermissionConstant.PICTURE_VIEW);
-            ThrowUtils.throwIf(!hasPermission, ErrorCode.NO_AUTH_ERROR);
-            // 已经改为使用注解鉴权
-            // User loginUser = userService.getLoginUser(request);
-            // pictureService.checkPictureAuth(loginUser, picture);
-            space = spaceService.getById(spaceId);
-            ThrowUtils.throwIf(space == null, ErrorCode.NOT_FOUND_ERROR, "空间不存在");
+        /**
+         * 根据 id 获取图片（仅管理员可用）
+         */
+        @GetMapping("/get")
+        @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+        public BaseResponse<Picture> getPictureById(long id, HttpServletRequest request) {
+            ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+            // 查询数据库
+            Picture picture = pictureService.getById(id);
+            ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR);
+            // 获取封装类
+            return ResultUtils.success(picture);
         }
-        // 获取权限列表
-        User loginUser = userService.getLoginUser(request);
-        List<String> permissionList = spaceUserAuthManager.getPermissionList(space, loginUser);
-        PictureVO pictureVO = pictureService.getPictureVO(picture, request);
-        pictureVO.setPermissionList(permissionList);
-        // 获取封装类
-        return ResultUtils.success(pictureService.getPictureVO(picture, request));
-    }
 
-    /**
-     * 分页获取图片列表（仅管理员可用）
-     */
-    @PostMapping("/list/page")
-    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Page<Picture>> listPictureByPage(@RequestBody PictureQueryRequest pictureQueryRequest) {
-        long current = pictureQueryRequest.getCurrent();
-        long size = pictureQueryRequest.getPageSize();
-        // 查询数据库
-        Page<Picture> picturePage = pictureService.page(new Page<>(current, size),
-                pictureService.getQueryWrapper(pictureQueryRequest));
-        return ResultUtils.success(picturePage);
-    }
+        /**
+         * 根据 id 获取图片（封装类）
+         */
+        @GetMapping("/get/vo")
+        public BaseResponse<PictureVO> getPictureVOById(long id, HttpServletRequest request) {
+            ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+            // 查询数据库
+            Picture picture = pictureService.getById(id);
+            ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR);
+            // 空间权限校验
+            Long spaceId = picture.getSpaceId();
+            Space space = null;
+            if (spaceId != null) {
+                boolean hasPermission = StpKit.SPACE.hasPermission(SpaceUserPermissionConstant.PICTURE_VIEW);
+                ThrowUtils.throwIf(!hasPermission, ErrorCode.NO_AUTH_ERROR);
+                // 已经改为使用注解鉴权
+                // User loginUser = userService.getLoginUser(request);
+                // pictureService.checkPictureAuth(loginUser, picture);
+                space = spaceService.getById(spaceId);
+                ThrowUtils.throwIf(space == null, ErrorCode.NOT_FOUND_ERROR, "空间不存在");
+            }
+            // 获取权限列表
+            User loginUser = userService.getLoginUser(request);
+            List<String> permissionList = spaceUserAuthManager.getPermissionList(space, loginUser);
+            PictureVO pictureVO = pictureService.getPictureVO(picture, request);
+            pictureVO.setPermissionList(permissionList);
+            // 获取封装类
+            return ResultUtils.success(pictureVO);
+        }
+
+        /**
+         * 分页获取图片列表（仅管理员可用）
+         */
+        @PostMapping("/list/page")
+        @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+        public BaseResponse<Page<Picture>> listPictureByPage(@RequestBody PictureQueryRequest pictureQueryRequest) {
+            long current = pictureQueryRequest.getCurrent();
+            long size = pictureQueryRequest.getPageSize();
+            // 查询数据库
+            Page<Picture> picturePage = pictureService.page(new Page<>(current, size),
+                    pictureService.getQueryWrapper(pictureQueryRequest));
+            return ResultUtils.success(picturePage);
+        }
 
     /**
      * 分页获取图片列表（封装类）
@@ -250,13 +271,13 @@ public class PictureController {
 //            if (!loginUser.getId().equals(space.getUserId())) {
 //                throw new BusinessException(ErrorCode.NO_AUTH_ERROR, "没有空间权限");
 //            }
+            }
+            // 查询数据库
+            Page<Picture> picturePage = pictureService.page(new Page<>(current, size),
+                    pictureService.getQueryWrapper(pictureQueryRequest));
+            // 获取封装类
+            return ResultUtils.success(pictureService.getPictureVOPage(picturePage, request));
         }
-        // 查询数据库
-        Page<Picture> picturePage = pictureService.page(new Page<>(current, size),
-                pictureService.getQueryWrapper(pictureQueryRequest));
-        // 获取封装类
-        return ResultUtils.success(pictureService.getPictureVOPage(picturePage, request));
-    }
 
     /**
      * 分页获取图片列表（封装类）
@@ -373,7 +394,7 @@ public class PictureController {
     ) {
         ThrowUtils.throwIf(pictureUploadByBatchRequest == null, ErrorCode.PARAMS_ERROR);
         User loginUser = userService.getLoginUser(request);
-        Integer uploadCount = pictureService.uploadPictureByBatch(pictureUploadByBatchRequest, loginUser);
+        int uploadCount = pictureService.uploadPictureByBatch(pictureUploadByBatchRequest, loginUser);
 
         return ResultUtils.success(uploadCount);
     }
@@ -413,44 +434,41 @@ public class PictureController {
         return ResultUtils.success(pictureVOList);
     }
 
-    /**
-     * 批量编辑图片
-     */
-    @PostMapping("/edit/batch")
-    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
-    public BaseResponse<Boolean> editPictureByBatch(@RequestBody PictureEditByBatchRequest pictureEditByBatchRequest, HttpServletRequest request) {
-        ThrowUtils.throwIf(pictureEditByBatchRequest == null, ErrorCode.PARAMS_ERROR);
-        User loginUser = userService.getLoginUser(request);
-        pictureService.editPictureByBatch(pictureEditByBatchRequest, loginUser);
-        return ResultUtils.success(true);
-    }
-
-    /**
-     * 创建 ai 扩图任务
-     *
-     * @param createPictureOutPaintingTaskRequest
-     * @param request
-     * @return
-     */
-    @PostMapping("/out_painting/create_task")
-    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
-    public BaseResponse<CreateOutPaintingTaskResponse> createOutPaintingTask(@RequestBody CreatePictureOutPaintingTaskRequest createPictureOutPaintingTaskRequest,
-                                                                             HttpServletRequest request) {
-        if (createPictureOutPaintingTaskRequest == null || createPictureOutPaintingTaskRequest.getPictureId() == null) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        /**
+         * 批量编辑图片
+         */
+        @PostMapping("/edit/batch")
+        @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
+        public BaseResponse<Boolean> editPictureByBatch(@RequestBody PictureEditByBatchRequest pictureEditByBatchRequest, HttpServletRequest request) {
+            ThrowUtils.throwIf(pictureEditByBatchRequest == null, ErrorCode.PARAMS_ERROR);
+            User loginUser = userService.getLoginUser(request);
+            pictureService.editPictureByBatch(pictureEditByBatchRequest, loginUser);
+            return ResultUtils.success(true);
         }
-        User loginUser = userService.getLoginUser(request);
-        CreateOutPaintingTaskResponse response = pictureService.createPictureOutPaintingTask(createPictureOutPaintingTaskRequest, loginUser);
-        return ResultUtils.success(response);
-    }
 
-    /**
-     * 查询 ai 扩图任务
-     */
-    @GetMapping("/out_painting/get_task")
-    public BaseResponse<GetOutPaintingTaskResponse> getPictureOutPaintingTask(String taskId) {
-        ThrowUtils.throwIf(taskId == null, ErrorCode.PARAMS_ERROR);
-        GetOutPaintingTaskResponse task = aliYunAiApi.getOutPaintingTask(taskId);
-        return ResultUtils.success(task);
+        /**
+         * 创建 AI 扩图任务
+         */
+        @PostMapping("/out_painting/create_task")
+        @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
+        public BaseResponse<CreateOutPaintingTaskResponse> createPictureOutPaintingTask(@RequestBody CreatePictureOutPaintingTaskRequest createPictureOutPaintingTaskRequest,
+                                                                                        HttpServletRequest request) {
+            if (createPictureOutPaintingTaskRequest == null || createPictureOutPaintingTaskRequest.getPictureId() == null) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR);
+            }
+            User loginUser = userService.getLoginUser(request);
+            CreateOutPaintingTaskResponse response = pictureService.createPictureOutPaintingTask(createPictureOutPaintingTaskRequest, loginUser);
+            return ResultUtils.success(response);
+        }
+
+        /**
+         * 查询 AI 扩图任务
+         */
+        @GetMapping("/out_painting/get_task")
+        public BaseResponse<GetOutPaintingTaskResponse> getPictureOutPaintingTask(String taskId) {
+            ThrowUtils.throwIf(StrUtil.isBlank(taskId), ErrorCode.PARAMS_ERROR);
+            GetOutPaintingTaskResponse task = aliYunAiApi.getOutPaintingTask(taskId);
+            return ResultUtils.success(task);
+        }
     }
 }

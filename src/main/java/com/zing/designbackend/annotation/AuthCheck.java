@@ -10,7 +10,7 @@ import java.lang.annotation.Target;
 public @interface AuthCheck {
     /**
      * 必须具有某个角色
-     */
+     **/
     // todo wtf? 这个地方不懂 得问g哥
     String mustRole() default "";
 }

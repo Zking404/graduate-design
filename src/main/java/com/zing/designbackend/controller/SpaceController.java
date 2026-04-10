@@ -1,14 +1,10 @@
 package com.zing.designbackend.controller;
 
-import cn.hutool.core.util.RandomUtil;
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import com.zing.designbackend.annotation.AuthCheck;
 import com.zing.designbackend.common.BaseResponse;
 import com.zing.designbackend.common.DeleteRequest;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.common.ResultUtils;
 import com.zing.designbackend.constant.UserConstant;
 import com.zing.designbackend.exception.BusinessException;
@@ -23,22 +19,14 @@ import com.zing.designbackend.service.SpaceService;
 import com.zing.designbackend.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.util.DigestUtils;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.time.Duration;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * @author 程序员鱼皮 <a href="https://www.codefather.cn">编程导航原创项目</a>

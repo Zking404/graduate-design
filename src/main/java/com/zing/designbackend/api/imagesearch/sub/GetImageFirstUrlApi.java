@@ -1,6 +1,6 @@
 package com.zing.designbackend.api.imagesearch.sub;
 
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;

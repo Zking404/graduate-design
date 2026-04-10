@@ -43,15 +43,7 @@ public interface PictureService extends IService<Picture> {
                             User loginUser);
 
     /**
-     * 生成查询条件
-     *
-     * @param pictureQueryRequest
-     * @return
-     */
-    QueryWrapper<Picture> getQueryWrapper(PictureQueryRequest pictureQueryRequest);
-
-    /**
-     * 获取图片包装类 单条（脱敏信息）
+     * 获取图片包装类（单条）
      *
      * @param picture
      * @param request
@@ -67,6 +59,15 @@ public interface PictureService extends IService<Picture> {
      * @return
      */
     Page<PictureVO> getPictureVOPage(Page<Picture> picturePage, HttpServletRequest request);
+
+    /**
+     * 获取查询对象
+     *
+     * @param pictureQueryRequest
+     * @return
+     */
+    QueryWrapper<Picture> getQueryWrapper(PictureQueryRequest pictureQueryRequest);
+
 
     /**
      * 图片审核
@@ -89,7 +90,7 @@ public interface PictureService extends IService<Picture> {
      *
      * @param pictureUploadByBatchRequest
      * @param loginUser
-     * @return
+     * @return 成功创建的图片数
      */
     Integer uploadPictureByBatch(
             PictureUploadByBatchRequest pictureUploadByBatchRequest,
@@ -105,6 +106,7 @@ public interface PictureService extends IService<Picture> {
 
     /**
      * 删除图片
+     *
      * @param pictureId
      * @param loginUser
      */
@@ -112,6 +114,7 @@ public interface PictureService extends IService<Picture> {
 
     /**
      * 编辑图片
+     *
      * @param pictureEditRequest
      * @param loginUser
      */
@@ -119,13 +122,15 @@ public interface PictureService extends IService<Picture> {
 
     /**
      * 校验空间图片的权限
+     *
      * @param loginUser
      * @param picture
      */
-    void checkPictureAuth(User loginUser,Picture picture);
+    void checkPictureAuth(User loginUser, Picture picture);
 
     /**
      * 根据颜色搜索图片
+     *
      * @param spaceId
      * @param picColor
      * @param loginUser
@@ -135,13 +140,15 @@ public interface PictureService extends IService<Picture> {
 
     /**
      * 批量编辑图片
+     *
      * @param pictureEditByBatchRequest
      * @param loginUser
      */
-    void editPictureByBatch(PictureEditByBatchRequest pictureEditByBatchRequest,User loginUser);
+    void editPictureByBatch(PictureEditByBatchRequest pictureEditByBatchRequest, User loginUser);
 
     /**
      * 创建扩图任务
+     *
      * @param createPictureOutPaintingTaskRequest
      * @param loginUser
      */

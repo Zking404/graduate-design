@@ -6,7 +6,7 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.zing.designbackend.api.imagesearch.model.ImageSearchResult;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 

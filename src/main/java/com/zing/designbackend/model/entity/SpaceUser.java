@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-
 import java.io.Serializable;
 import java.util.Date;
 import lombok.Data;
@@ -24,17 +23,17 @@ public class SpaceUser implements Serializable {
     private Long id;
 
     /**
-     * 空间id
+     * 空间 id
      */
     private Long spaceId;
 
     /**
-     * 用户id
+     * 用户 id
      */
     private Long userId;
 
     /**
-     * 空间角色：viewer/editor
+     * 空间角色：viewer/editor/admin
      */
     private String spaceRole;
 

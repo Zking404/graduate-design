@@ -3,7 +3,7 @@ package com.zing.designbackend.common;
 import lombok.Data;
 
 /**
- * 分页请求
+ * 通用的分页请求类
  */
 @Data
 public class PageRequest {

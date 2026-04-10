@@ -6,7 +6,7 @@ import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpStatus;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.http.Method;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import com.zing.designbackend.exception.ThrowUtils;
 import org.springframework.stereotype.Service;
@@ -18,22 +18,24 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * url 图片上传
+ * URL 图片上传
  */
 @Service
 public class UrlPictureUpload extends PictureUploadTemplate {
+
     @Override
     protected void validPicture(Object inputSource) {
         String fileUrl = (String) inputSource;
         // 1. 校验非空
         ThrowUtils.throwIf(StrUtil.isBlank(fileUrl), ErrorCode.PARAMS_ERROR, "文件地址为空");
+
         // 2. 校验 URL 格式
         try {
             new URL(fileUrl);
         } catch (MalformedURLException e) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "文件地址格式不正确");
         }
-        // 3. 校验 url 协议
+        // 3. 校验 URL 的协议
         ThrowUtils.throwIf(!fileUrl.startsWith("http://") && !fileUrl.startsWith("https://"),
                 ErrorCode.PARAMS_ERROR, "仅支持 HTTP 或 HTTPS 协议的文件地址");
 
@@ -56,19 +58,19 @@ public class UrlPictureUpload extends PictureUploadTemplate {
                 ThrowUtils.throwIf(!ALLOW_CONTENT_TYPES.contains(contentType.toLowerCase()),
                         ErrorCode.PARAMS_ERROR, "文件类型错误");
             }
-            // 6. 文件大小校验
+            // 6. 文件存在，文件大小校验
             String contentLengthStr = httpResponse.header("Content-Length");
             if (StrUtil.isNotBlank(contentLengthStr)) {
                 try {
                     long contentLength = Long.parseLong(contentLengthStr);
                     final long ONE_M = 1024 * 1024;
-                    ThrowUtils.throwIf(contentLength > ONE_M, ErrorCode.PARAMS_ERROR, "文件大小不能超过2MB");
+                    ThrowUtils.throwIf(contentLength > 2 * ONE_M, ErrorCode.PARAMS_ERROR, "文件大小不能超过 2MB");
                 } catch (NumberFormatException e) {
                     throw new BusinessException(ErrorCode.PARAMS_ERROR, "文件大小格式异常");
                 }
             }
         } finally {
-            // 释放资源
+            // 记得释放资源
             if (httpResponse != null) {
                 httpResponse.close();
             }
@@ -76,7 +78,7 @@ public class UrlPictureUpload extends PictureUploadTemplate {
     }
 
     @Override
-    protected String getOriginalFilename(Object inputSource) {
+    protected String getOriginFilename(Object inputSource) {
         String fileUrl = (String) inputSource;
         return FileUtil.mainName(fileUrl);
     }

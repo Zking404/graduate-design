@@ -1,7 +1,7 @@
 package com.zing.designbackend.manager.upload;
 
 import cn.hutool.core.io.FileUtil;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.ThrowUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,6 +15,7 @@ import java.util.List;
  */
 @Service
 public class FilePictureUpload extends PictureUploadTemplate {
+
     @Override
     protected void validPicture(Object inputSource) {
         MultipartFile multipartFile = (MultipartFile) inputSource;
@@ -31,7 +32,7 @@ public class FilePictureUpload extends PictureUploadTemplate {
     }
 
     @Override
-    protected String getOriginalFilename(Object inputSource) {
+    protected String getOriginFilename(Object inputSource) {
         MultipartFile multipartFile = (MultipartFile) inputSource;
         return multipartFile.getOriginalFilename();
     }

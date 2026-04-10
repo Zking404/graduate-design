@@ -1,7 +1,7 @@
 package com.zing.designbackend.aop;
 
 import com.zing.designbackend.annotation.AuthCheck;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import com.zing.designbackend.model.entity.User;
 import com.zing.designbackend.model.enums.UserRoleEnum;
@@ -24,6 +24,12 @@ public class AuthInterceptor {
     @Resource
     private UserService userService;
 
+    /**
+     * 执行拦截
+     *
+     * @param joinPoint 切入点
+     * @param authCheck 权限校验注解
+     */
     // 切点：对哪些方法拦截
     // 建议用Around
     @Around("@annotation(authCheck)")
@@ -40,7 +46,7 @@ public class AuthInterceptor {
         }
         // 需要权限 但是用户没有 抛无权限异常
         UserRoleEnum userRoleEnum = UserRoleEnum.getEnumByValue(loginUser.getUserRole());
-        if (userRoleEnum==null){
+        if (userRoleEnum == null) {
             throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
         }
         // 需要管理员权限 但用户不是 抛无权限异常

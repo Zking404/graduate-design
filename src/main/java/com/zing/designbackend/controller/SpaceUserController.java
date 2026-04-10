@@ -3,7 +3,7 @@ package com.zing.designbackend.controller;
 import cn.hutool.core.util.ObjectUtil;
 import com.zing.designbackend.common.BaseResponse;
 import com.zing.designbackend.common.DeleteRequest;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.common.ResultUtils;
 import com.zing.designbackend.exception.BusinessException;
 import com.zing.designbackend.exception.ThrowUtils;

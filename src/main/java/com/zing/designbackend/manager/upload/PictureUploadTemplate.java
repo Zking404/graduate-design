@@ -9,7 +9,7 @@ import com.qcloud.cos.model.PutObjectResult;
 import com.qcloud.cos.model.ciModel.persistence.CIObject;
 import com.qcloud.cos.model.ciModel.persistence.ImageInfo;
 import com.qcloud.cos.model.ciModel.persistence.ProcessResults;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.config.CosClientConfig;
 import com.zing.designbackend.exception.BusinessException;
 import com.zing.designbackend.manager.CosManager;
@@ -23,10 +23,8 @@ import java.util.List;
 
 /**
  * 图片上传模板
- *
  */
 @Slf4j
-// 抽象类
 public abstract class PictureUploadTemplate {
 
     @Resource
@@ -36,22 +34,7 @@ public abstract class PictureUploadTemplate {
     private CosManager cosManager;
 
     /**
-     * 校验输入源（本地文件 或 url）
-     */
-    protected abstract void validPicture(Object inputSource);
-
-    /**
-     * 获取输入的原始文件名
-     */
-    protected abstract String getOriginalFilename(Object inputSource);
-
-    /**
-     * 处理输入源生成本地临时文件
-     */
-    protected abstract void processFile(Object inputSource,File file) throws Exception;
-
-    /**
-     * 上传图片 并返回解析的图片信息
+     * 上传图片
      *
      * @param inputSource    文件
      * @param uploadPathPrefix 上传路径前缀
@@ -62,7 +45,7 @@ public abstract class PictureUploadTemplate {
         validPicture(inputSource);
         // 2. 图片上传地址
         String uuid = RandomUtil.randomString(16);
-        String originalFilename = getOriginalFilename(inputSource);
+        String originalFilename = getOriginFilename(inputSource);
         // 自己拼接文件上传路径，而不是使用原始文件名称，可以增强安全性
         // 文件名称三部分：时间戳 + 随机数 + 后缀
         String uploadFilename = String.format("%s_%s.%s", DateUtil.formatDate(new Date()), uuid,
@@ -74,26 +57,26 @@ public abstract class PictureUploadTemplate {
             // 3. 创建临时文件
             // todo 这个地方临时文件是干什么的？
             file = File.createTempFile(uploadPath, null);
-            // 处理对象来源
+            // 处理文件来源
             processFile(inputSource, file);
-            // 4. 上传图片
+            // 4. 上传图片到对象存储
             PutObjectResult putObjectResult = cosManager.putPictureObject(uploadPath, file);
             // 5. 获取图片信息对象，封装返回结果
             ImageInfo imageInfo = putObjectResult.getCiUploadResult().getOriginalInfo().getImageInfo();
             // 获取压缩之后得到的文件信息
             ProcessResults processResults = putObjectResult.getCiUploadResult().getProcessResults();
             List<CIObject> objectList = processResults.getObjectList();
-            if (CollUtil.isNotEmpty(objectList)){
-                // 获取压缩之后的文件信息
+            if (CollUtil.isNotEmpty(objectList)) {
+                // 获取压缩之后得到的文件信息
                 CIObject compressedCiObject = objectList.get(0);
                 // 缩略图默认等于压缩图
                 CIObject thumbnailCiObject = compressedCiObject;
-                if (objectList.size()>1){
-                    // 有生成缩略图才获取
+                // 有生成缩略图，才获取缩略图
+                if (objectList.size() > 1) {
                     thumbnailCiObject = objectList.get(1);
                 }
                 // 封装压缩图的返回结果
-                return buildResult(originalFilename, compressedCiObject,thumbnailCiObject,imageInfo);
+                return buildResult(originalFilename, compressedCiObject, thumbnailCiObject, imageInfo);
             }
             return buildResult(originalFilename, file, uploadPath, imageInfo);
         } catch (Exception e) {
@@ -107,9 +90,24 @@ public abstract class PictureUploadTemplate {
     }
 
     /**
-     * 封装压缩后的图片返回结果
+     * 校验输入源（本地文件或 URL）
+     */
+    protected abstract void validPicture(Object inputSource);
+
+    /**
+     * 获取输入源的原始文件名
+     */
+    protected abstract String getOriginFilename(Object inputSource);
+
+    /**
+     * 处理输入源并生成本地临时文件
+     */
+    protected abstract void processFile(Object inputSource, File file) throws Exception;
+
+    /**
+     * 封装返回结果
      *
-     * @param originalFilename   原始文件
+     * @param originalFilename   原始文件名
      * @param compressedCiObject 压缩后的对象
      * @param thumbnailCiObject 缩略图对象
      * @param imageInfo 图片信息
@@ -137,7 +135,6 @@ public abstract class PictureUploadTemplate {
         uploadPictureResult.setThumbnailUrl(cosClientConfig.getHost() + "/" + thumbnailCiObject.getKey());
         // 返回可访问的地址
         return uploadPictureResult;
-
     }
 
     /**
@@ -145,10 +142,10 @@ public abstract class PictureUploadTemplate {
      * @param originalFilename
      * @param file
      * @param uploadPath
-     * @param imageInfo 图片信息
+     * @param imageInfo        对象存储返回的图片信息
      * @return
      */
-    private UploadPictureResult buildResult(  String originalFilename, File file,String uploadPath,ImageInfo imageInfo) {
+    private UploadPictureResult buildResult(String originalFilename, File file, String uploadPath, ImageInfo imageInfo) {
         // 计算宽高
         int picWidth = imageInfo.getWidth();
         int picHeight = imageInfo.getHeight();
@@ -167,8 +164,6 @@ public abstract class PictureUploadTemplate {
         return uploadPictureResult;
     }
 
-
-
     /**
      * 清理临时文件
      *
@@ -184,7 +179,6 @@ public abstract class PictureUploadTemplate {
             log.error("file delete error, filepath = {}", file.getAbsolutePath());
         }
     }
-
 }
 
 

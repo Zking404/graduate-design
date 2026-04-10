@@ -7,7 +7,7 @@ import cn.hutool.json.JSONUtil;
 import com.zing.designbackend.api.aliyunai.model.CreateOutPaintingTaskRequest;
 import com.zing.designbackend.api.aliyunai.model.CreateOutPaintingTaskResponse;
 import com.zing.designbackend.api.aliyunai.model.GetOutPaintingTaskResponse;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

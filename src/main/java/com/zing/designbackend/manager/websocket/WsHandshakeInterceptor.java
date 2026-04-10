@@ -10,7 +10,6 @@ import com.zing.designbackend.model.entity.User;
 import com.zing.designbackend.model.enums.SpaceTypeEnum;
 import com.zing.designbackend.service.PictureService;
 import com.zing.designbackend.service.SpaceService;
-import com.zing.designbackend.service.SpaceUserService;
 import com.zing.designbackend.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.server.ServerHttpRequest;

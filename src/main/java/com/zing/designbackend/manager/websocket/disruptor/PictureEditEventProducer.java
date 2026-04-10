@@ -22,7 +22,7 @@ public class PictureEditEventProducer {
     private Disruptor<PictureEditEvent> pictureEditEventDisruptor;
 
     /**
-     * 生产事件
+     * 生产(发布)事件
      *
      * @param pictureEditRequestMessage
      * @param session
@@ -44,7 +44,6 @@ public class PictureEditEventProducer {
 
     /**
      * 优雅停机
-     * 默认先处理完所有的任务后，再关闭
      */
     @PreDestroy
     public void destroy() {

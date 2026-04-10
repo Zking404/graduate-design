@@ -6,7 +6,7 @@ import cn.hutool.core.util.ObjUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import com.zing.designbackend.exception.ThrowUtils;
 import com.zing.designbackend.mapper.SpaceMapper;
@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 @Service
 public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
         implements SpaceAnalyzeService {
+
     @Resource
     private UserService userService;
 
@@ -69,7 +70,7 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
             SpaceUsageAnalyzeResponse spaceUsageAnalyzeResponse = new SpaceUsageAnalyzeResponse();
             spaceUsageAnalyzeResponse.setUsedSize(usedSize);
             spaceUsageAnalyzeResponse.setUsedCount(usedCount);
-            // 全空间或公共图库 无数量和容量限制，也没有比例
+            // 公共图库（或者全部空间）无数量和容量限制、也没有比例
             spaceUsageAnalyzeResponse.setMaxSize(null);
             spaceUsageAnalyzeResponse.setSizeUsageRatio(null);
             spaceUsageAnalyzeResponse.setMaxCount(null);
@@ -87,13 +88,12 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
             // 封装返回结果
             SpaceUsageAnalyzeResponse spaceUsageAnalyzeResponse = new SpaceUsageAnalyzeResponse();
             spaceUsageAnalyzeResponse.setUsedSize(space.getTotalSize());
-            spaceUsageAnalyzeResponse.setMaxSize(space.getMaxSize());
             spaceUsageAnalyzeResponse.setUsedCount(space.getTotalCount());
+            spaceUsageAnalyzeResponse.setMaxSize(space.getMaxSize());
             spaceUsageAnalyzeResponse.setMaxCount(space.getMaxCount());
             // 计算比例
             double sizeUsageRatio = NumberUtil.round(space.getTotalSize() * 100.0 / space.getMaxSize(), 2).doubleValue();
             double countUsageRatio = NumberUtil.round(space.getTotalCount() * 100.0 / space.getMaxCount(), 2).doubleValue();
-
             spaceUsageAnalyzeResponse.setSizeUsageRatio(sizeUsageRatio);
             spaceUsageAnalyzeResponse.setCountUsageRatio(countUsageRatio);
             return spaceUsageAnalyzeResponse;
@@ -122,15 +122,15 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
                 .groupBy("category"); // 优化内存 只查需要的字段
 
         // 查询并转换结果
-        pictureService.getBaseMapper().selectMaps(queryWrapper) // 每一行数据是一个 map
+        return pictureService.getBaseMapper().selectMaps(queryWrapper)
                 .stream()
                 .map(result -> {
                     String category = (String) result.get("category");
-                    Long count = (Long) result.get("count");
-                    Long totalSize = (Long) result.get("totalSize");
+                    Long count = ((Number) result.get("count")).longValue();
+                    Long totalSize = ((Number) result.get("totalSize")).longValue();
                     return new SpaceCategoryAnalyzeResponse(category, count, totalSize);
-                }).collect(Collectors.toList());
-        return null;
+                })
+                .collect(Collectors.toList());
     }
 
     /**
@@ -149,23 +149,23 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
         // 构造查询条件
         QueryWrapper<Picture> queryWrapper = new QueryWrapper<>();
         fillAnalyzeQueryWrapper(spaceTagAnalyzeRequest, queryWrapper);
-        // 查询出所有符合条件的标签
-        queryWrapper.select("tag");
-        List<String> tagJsonList = pictureService.getBaseMapper().selectObjs(queryWrapper)
+        // 查询所有符合条件的标签
+        queryWrapper.select("tags");
+        List<String> tagsJsonList = pictureService.getBaseMapper().selectObjs(queryWrapper)
                 .stream()
                 .filter(ObjUtil::isNotNull)
                 .map(Object::toString)
                 .collect(Collectors.toList());
 
-        // todo 谢邀 已服 这点代码理解不了一点 无语 大无语
         // 解析标签并统计
-        Map<String, Long> tagCountMap = tagJsonList.stream()
+        Map<String, Long> tagCountMap = tagsJsonList.stream()
+                // ["Java", "Python"], ["Java", "PHP"] => "Java", "Python", "Java", "PHP"
                 .flatMap(tagsJson -> JSONUtil.toList(tagsJson, String.class).stream())
                 .collect(Collectors.groupingBy(tag -> tag, Collectors.counting()));
 
         // 转换为响应对象，按照使用次数进行排序
         return tagCountMap.entrySet().stream()
-                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue()))
+                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue())) // 降序排序
                 .map(entry -> new SpaceTagAnalyzeResponse(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());
     }
@@ -182,12 +182,17 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
         ThrowUtils.throwIf(spaceSizeAnalyzeRequest == null, ErrorCode.PARAMS_ERROR);
         // 检查权限
         checkSpaceAnalyzeAuth(spaceSizeAnalyzeRequest, loginUser);
+
         // 构造查询条件
         QueryWrapper<Picture> queryWrapper = new QueryWrapper<>();
         fillAnalyzeQueryWrapper(spaceSizeAnalyzeRequest, queryWrapper);
 
+        // 查询所有符合条件的图片大小
+        queryWrapper.select("picSize");
+        // 100、120、1000
         List<Long> picSizeList = pictureService.getBaseMapper().selectObjs(queryWrapper)
                 .stream()
+                .filter(ObjUtil::isNotNull)
                 .map(size -> (Long) size)
                 .collect(Collectors.toList());
 
@@ -216,12 +221,13 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
         ThrowUtils.throwIf(spaceUserAnalyzeRequest == null, ErrorCode.PARAMS_ERROR);
         // 检查权限
         checkSpaceAnalyzeAuth(spaceUserAnalyzeRequest, loginUser);
+
         // 构造查询条件
         QueryWrapper<Picture> queryWrapper = new QueryWrapper<>();
         fillAnalyzeQueryWrapper(spaceUserAnalyzeRequest, queryWrapper);
         // 补充用户 id 查询
         Long userId = spaceUserAnalyzeRequest.getUserId();
-        queryWrapper.eq(ObjUtil.isNotNull(userId), "userId", loginUser.getId());
+        queryWrapper.eq(ObjUtil.isNotNull(userId), "userId", userId);
         // 补充分析维度：每日、每周、每月
         String timeDimension = spaceUserAnalyzeRequest.getTimeDimension();
         switch (timeDimension) {
@@ -250,7 +256,6 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
                     return new SpaceUserAnalyzeResponse(period, count);
                 })
                 .collect(Collectors.toList());
-
     }
 
     /**
@@ -286,7 +291,7 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
     private void checkSpaceAnalyzeAuth(SpaceAnalyzeRequest spaceAnalyzeRequest, User loginUser) {
         boolean queryPublic = spaceAnalyzeRequest.isQueryPublic();
         boolean queryAll = spaceAnalyzeRequest.isQueryAll();
-        // 全空间分析或公共图库分析：仅管理员
+        // 全空间分析或者公共图库权限校验：仅管理员可访问
         if (queryAll || queryPublic) {
             ThrowUtils.throwIf(!userService.isAdmin(loginUser), ErrorCode.NO_AUTH_ERROR);
         } else {
@@ -317,7 +322,7 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
             queryWrapper.isNull("spaceId");
             return;
         }
-        // 特定空间分析
+        // 分析特定空间
         Long spaceId = spaceAnalyzeRequest.getSpaceId();
         if (spaceId != null) {
             queryWrapper.eq("spaceId", spaceId);
@@ -325,6 +330,4 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
         }
         throw new BusinessException(ErrorCode.PARAMS_ERROR, "未指定查询范围");
     }
-
-
 }

@@ -6,10 +6,9 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zing.designbackend.common.ErrorCode;
+import com.zing.designbackend.exception.ErrorCode;
 import com.zing.designbackend.exception.BusinessException;
 import com.zing.designbackend.exception.ThrowUtils;
-import com.zing.designbackend.manager.sharding.DynamicShardingManager;
 import com.zing.designbackend.model.dto.space.SpaceAddRequest;
 import com.zing.designbackend.model.dto.space.SpaceQueryRequest;
 import com.zing.designbackend.model.entity.Space;
@@ -25,7 +24,6 @@ import com.zing.designbackend.mapper.SpaceMapper;
 import com.zing.designbackend.service.SpaceUserService;
 import com.zing.designbackend.service.UserService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -45,7 +43,6 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
 
     @Resource
     private UserService userService;
-
 
     @Resource
     private SpaceUserService spaceUserService;
@@ -140,6 +137,9 @@ public class SpaceServiceImpl extends ServiceImpl<SpaceMapper, Space>
             }
             if (spaceLevel == null) {
                 throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间级别不能为空");
+            }
+            if (spaceType == null) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "空间类别不能为空");
             }
         }
         // 修改数据时，空间名称进行校验
