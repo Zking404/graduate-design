@@ -1,0 +1,18 @@
+package com.zing.designbackend.mapper;
+
+import com.zing.designbackend.model.entity.SpaceUser;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+/**
+* @author Zing
+* @description 针对表【space_user(空间用户关联)】的数据库操作Mapper
+* @createDate 2025-04-16 21:50:52
+* @Entity com.zing.designbackend.model.entity.SpaceUser
+*/
+public interface SpaceUserMapper extends BaseMapper<SpaceUser> {
+
+}
+
+
+
+

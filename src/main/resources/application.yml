@@ -13,13 +13,15 @@ server:
 #    org.mybatis: DEBUG
 
 spring:
+  # 激活 local profile(环境配置)，加载 application-local.yml
+  profiles:
+    active: local
   application:
-    name: yu-picture-backend
+    name: graduation-design-backend
     # 数据库配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/yu_picture
-    password: 010863
+    url: jdbc:mysql://localhost:3306/design_db
     username: root
   # redis 配置
   redis:
@@ -40,28 +42,28 @@ spring:
   # 空间图片分表
   shardingsphere:
     datasource:
-      names: yu_picture
+      names: design-db
       yu_picture:
         type: com.zaxxer.hikari.HikariDataSource
         driver-class-name: com.mysql.cj.jdbc.Driver
         url: jdbc:mysql://localhost:3306/yu_picture
         username: root
-        password: 123456
+        password: 010863
     rules:
       sharding:
         tables:
           picture:
-            actual-data-nodes: yu_picture.picture # 动态分表
+            actual-data-nodes: yu_picture.picture # todo (rename)动态分表
             table-strategy:
               standard:
                 sharding-column: spaceId
-                sharding-algorithm-name: picture_sharding_algorithm # 使用自定义分片算法
+                sharding-algorithm-name: picture_sharding_algorithm # todo (rename)使用自定义分片算法
         sharding-algorithms:
           picture_sharding_algorithm:
             type: CLASS_BASED
             props:
               strategy: standard
-              algorithmClassName: com.yupi.yupicturebackend.manager.sharding.PictureShardingAlgorithm
+              algorithmClassName: com.zing.designbackend.manager.sharding.PictureShardingAlgorithm
     # 开发阶段建议开启，可以的打印生成的 sql（生产环境就算了）
     props:
       sql-show: true
@@ -86,4 +88,4 @@ knife4j:
       default:
         api-rule: package
         api-rule-resources:
-          - com.yupi.yupicturebackend.controller
+          - com.zing.designbackend.controller

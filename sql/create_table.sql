@@ -1,8 +1,9 @@
 -- 创建库
-create database if not exists yu_picture;
+create database if not exists design_db;
 
 -- 切换库
-use yu_picture;
+use design_db;
+
 -- 用户表
 create table if not exists user
 (
