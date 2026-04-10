@@ -98,4 +98,13 @@ public interface UserService extends IService<User> {
      * @return
      */
     boolean isAdmin(User user);
- }
+
+    /**
+     * 兑换会员
+     *
+     * @param user    登录用户
+     * @param vipCode 会员兑换码
+     * @return 是否兑换成功
+     */
+    boolean exchangeVip(User user, String vipCode);
+}

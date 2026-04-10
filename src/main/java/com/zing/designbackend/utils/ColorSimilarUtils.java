@@ -1,4 +1,4 @@
-package com.yupi.yupicturebackend.utils;
+package com.zing.designbackend.utils;
 
 import java.awt.*;
 
