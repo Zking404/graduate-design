@@ -14,6 +14,7 @@ import com.zing.designbackend.model.dto.spaceuser.SpaceUserEditRequest;
 import com.zing.designbackend.model.dto.spaceuser.SpaceUserQueryRequest;
 import com.zing.designbackend.model.entity.SpaceUser;
 import com.zing.designbackend.model.entity.User;
+import com.zing.designbackend.model.enums.SpaceTypeEnum;
 import com.zing.designbackend.model.vo.SpaceUserVO;
 import com.zing.designbackend.service.SpaceUserService;
 import com.zing.designbackend.service.UserService;
@@ -137,6 +138,7 @@ public class SpaceUserController {
         User loginUser = userService.getLoginUser(request);
         SpaceUserQueryRequest spaceUserQueryRequest = new SpaceUserQueryRequest();
         spaceUserQueryRequest.setUserId(loginUser.getId());
+        spaceUserQueryRequest.setSpaceType(SpaceTypeEnum.TEAM.getValue());
         List<SpaceUser> spaceUserList = spaceUserService.list(
                 spaceUserService.getQueryWrapper(spaceUserQueryRequest)
         );

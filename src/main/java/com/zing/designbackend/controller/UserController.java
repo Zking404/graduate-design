@@ -147,6 +147,33 @@ public class UserController {
     }
 
     /**
+     * 更新当前登录用户信息（普通用户自主编辑）
+     */
+    @PostMapping("/update/my")
+    public BaseResponse<Boolean> updateMyUser(@RequestBody UserUpdateMyRequest userUpdateMyRequest,
+                                               HttpServletRequest request) {
+        ThrowUtils.throwIf(userUpdateMyRequest == null, ErrorCode.PARAMS_ERROR);
+        User loginUser = userService.getLoginUser(request);
+        // 校验：只能修改自己的信息
+        ThrowUtils.throwIf(!loginUser.getId().equals(userUpdateMyRequest.getId()), ErrorCode.NO_AUTH_ERROR);
+        User user = new User();
+        user.setId(loginUser.getId());
+        // 只更新允许普通用户修改的字段
+        if (userUpdateMyRequest.getUserName() != null) {
+            user.setUserName(userUpdateMyRequest.getUserName());
+        }
+        if (userUpdateMyRequest.getUserAvatar() != null) {
+            user.setUserAvatar(userUpdateMyRequest.getUserAvatar());
+        }
+        if (userUpdateMyRequest.getUserProfile() != null) {
+            user.setUserProfile(userUpdateMyRequest.getUserProfile());
+        }
+        boolean result = userService.updateById(user);
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        return ResultUtils.success(true);
+    }
+
+    /**
      * 分页查询用户
      * 需要 管理员 权限
      * @param userQueryRequest 查询请求参数
